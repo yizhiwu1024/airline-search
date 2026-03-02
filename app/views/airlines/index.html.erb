@@ -1,0 +1,67 @@
+<% content_for :title, "Airline Search - Home" %>
+<div class="layout">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-title">Welcome to the Airline Search System</div>
+    </div>
+  </header>
+
+  <main class="card">
+    <%= form_with url: airlines_path, method: :get, local: true, class: "search-form" do %>
+      <%= text_field_tag :name, @query, placeholder: "e.g.: Thai / Japan / Air / Jet", class: "search-input" %>
+      <%= submit_tag "Search", class: "btn btn-primary" %>
+    <% end %>
+
+    <% if @query.blank? %>
+      <p class="hint">Please enter an airline name.</p>
+    <% end %>
+
+    <% if @airlines.present? %>
+      <div class="table-wrap">
+        <table class="table centered-table">
+          <thead>
+          <tr>
+            <th>Name</th>
+            <th>IATA</th>
+            <th>Brandmark</th>
+            <th class="col-actions">Action</th>
+          </tr>
+          </thead>
+          <tbody>
+          <% @airlines.each do |a| %>
+            <% code = a["iata"].presence || a["icao"].presence %>
+            <% type = a["iata"].present? ? "iata" : "icao" %>
+
+            <tr>
+              <td class="cell-title"><%= a["name"] %></td>
+              <td class="cell-mono"><%= a["iata"].presence || "-" %></td>
+              <td>
+                <% if a["brandmark_url"].present? %>
+                  <div class="img-center">
+                    <%= image_tag a["brandmark_url"], alt: "#{a["name"]} brandmark", class: "brandmark" %>
+                  </div>
+                <% else %>
+                  <span class="badge">N/A</span>
+                <% end %>
+              </td>
+              <td class="col-actions">
+                <% if code.present? %>
+                  <%= link_to "Details", airline_path(code, type: type, name: @query), class: "btn btn-secondary" %>
+                <% else %>
+                  <span class="badge">No code</span>
+                <% end %>
+              </td>
+            </tr>
+          <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% elsif @query.present? %>
+      <p class="hint">Unable to find results.</p>
+    <% end %>
+  </main>
+
+  <footer class="footer">
+    <span>Copyright © 2026 jackywoo1024</span>
+  </footer>
+</div>

@@ -1,0 +1,107 @@
+<% content_for :title, @airline.present? ? @airline["name"] : "Airline Details" %>
+<div class="layout">
+
+  <% if @airline.blank? %>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title">Airline Details</div>
+        <div class="brand-subtitle">Unable to find this Airlines</div>
+      </div>
+      <div class="topbar-actions">
+        <%= link_to "← Back", airlines_path(name: params[:name]), class: "btn btn-secondary" %>
+      </div>
+    </header>
+
+  <% else %>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-title"><%= @airline["name"] %></div>
+        <div class="brand-subtitle">Details</div>
+      </div>
+
+      <div class="topbar-actions">
+        <%= link_to "← Back", airlines_path(name: params[:name]), class: "btn btn-secondary" %>
+      </div>
+    </header>
+
+    <main class="card">
+
+      <!-- Logos -->
+      <div class="logos">
+        <% ["logo_url", "tail_logo_url", "brandmark_url"].each do |logo_key| %>
+          <% if @airline[logo_key].present? %>
+            <%= image_tag @airline[logo_key], alt: "#{@airline["name"]} #{logo_key}", class: "logo" %>
+          <% end %>
+        <% end %>
+      </div>
+
+      <!-- Main Info Table -->
+      <div class="table-wrap">
+        <table class="table centered-table">
+          <tbody>
+
+          <% hidden_keys = %w[logo_url brandmark_url tail_logo_url fleet] %>
+
+          <% @airline.each do |key, value| %>
+            <% next if hidden_keys.include?(key) %>
+
+            <tr>
+              <th><%= key.humanize %></th>
+              <td><%= value %></td>
+            </tr>
+          <% end %>
+
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Fleet Section -->
+      <% if @airline["fleet"].is_a?(Hash) %>
+
+        <h3 class="fleet-title">Fleet Information</h3>
+
+        <div class="table-wrap">
+          <table class="table centered-table">
+            <thead>
+            <tr>
+              <th>Category</th>
+              <th>Details</th>
+            </tr>
+            </thead>
+            <tbody>
+
+            <% @airline["fleet"].each do |fleet_key, fleet_value| %>
+
+              <% if fleet_value.is_a?(Hash) %>
+
+                <% fleet_value.each do |sub_key, sub_value| %>
+                  <tr>
+                    <td><%= sub_key.humanize %></td>
+                    <td><%= sub_value %></td>
+                  </tr>
+                <% end %>
+
+              <% else %>
+
+                <tr>
+                  <td><%= fleet_key.humanize %></td>
+                  <td><%= fleet_value %></td>
+                </tr>
+
+              <% end %>
+
+            <% end %>
+
+            </tbody>
+          </table>
+        </div>
+
+      <% end %>
+
+    </main>
+
+  <% end %>
+
+</div>
